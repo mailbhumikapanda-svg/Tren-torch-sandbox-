@@ -1,0 +1,37 @@
+
+from _load import load_solution
+
+Value = load_solution("dl-core-graph-node").Value
+
+
+def build_topo_order(root: Value) -> list[Value]:
+    """
+    Returns every Value node reachable from `root` (via `_prev`),
+    ordered so that every node appears AFTER all of its own parents
+    (the nodes it was built from). `root` itself is last, since
+    everything else in the graph is, directly or indirectly, one of
+    its ancestors.
+
+    This is a standard post-order depth-first traversal: recurse into
+    a node's parents FIRST, then append the node itself, after both
+    recursive calls return. Track visited nodes to avoid processing
+    the same node twice (a node used in multiple places, like
+    Graph node's own accumulation example, would otherwise appear
+    more than once).
+
+    See Theory for why THIS specific order is exactly what a correct
+    backward pass needs, once reversed.
+    """
+    visited = set()
+    topo_order = []
+
+    def visit(node: Value):
+        if node not in visited:
+            visited.add(node)
+            for parent in node._prev:
+                visit(parent)
+            topo_order.append(node)
+
+    visit(root)
+    return topo_order
+    pass
